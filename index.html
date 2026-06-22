@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Selamat Ulang Tahun ✨</title>
+    
+    <!-- Premium Fonts Combo -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Inter:wght@400;500;600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome & Tailwind -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com/"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Quicksand', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#00529F', 
+                        secondary: '#7b2cbf', 
+                        spotify: '#1DB954', 
+                        blueMain: '#3b82f6'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background-color: #020617; color: #ffffff;
+            overflow: hidden; touch-action: manipulation;
+            font-family: 'Inter', sans-serif;
+            user-select: none; -webkit-touch-callout: none;
+        }
+
+        /* Background Base */
+        #main-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+            z-index: -2; pointer-events: none; transition: opacity 2s ease;
+        }
+
+        #space-canvas {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; pointer-events: none; transition: opacity 1.5s ease;
+        }
+
+        #canvas-fw {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; display: none; pointer-events: none; transition: opacity 1s ease;
+        }
+
+        /* Page System */
+        .page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 10; opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s;
+            padding: 24px; text-align: center;
+        }
+
+        .page-scrollable {
+            justify-content: flex-start; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth;
+        }
+        .page-scrollable::-webkit-scrollbar { width: 0px; background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.5); border-radius: 10px; }
+
+        .active-page { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1) translateY(0); }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+        }
+
+        .glow-text { text-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+
+        /* Buttons & Interacts */
+        #gift-button {
+            font-size: 100px; background: none; border: none; cursor: pointer;
+            animation: wobble-float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.4));
+            -webkit-tap-highlight-color: transparent; outline: none;
+        }
+        @keyframes wobble-float {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            50% { transform: translateY(-15px) rotate(4deg); filter: drop-shadow(0 0 50px rgba(59, 130, 246, 0.6)); }
+        }
+
+        .btn-premium {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.8), rgba(123, 44, 191, 0.8));
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-premium:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Polaroid Gallery */
+        .polaroid {
+            background: #fff; padding: 6px 6px 24px 6px; border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 100%; aspect-ratio: 1/1; position: relative;
+        }
+        @media (min-width: 768px) { .polaroid { padding: 12px 12px 40px 12px; border-radius: 8px; } }
+        .polaroid:hover { transform: scale(1.08) rotate(0deg) !important; z-index: 50; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        .polaroid-content { width: 100%; height: 100%; border-radius: 4px; overflow: hidden; background: #222; }
+        .polaroid-content img, .polaroid-content video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .scroll-reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+        .scroll-reveal.visible { opacity: 1; transform: translateY(0); }
+
+        #typing-text::after, #second-letter-text::after { content: '|'; animation: blink 0.7s infinite; color: #3b82f6; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Music Controls & Lists */
+        .song-item { cursor: pointer; transition: all 0.3s ease; }
+        .song-item:hover { background: rgba(255,255,255,0.08); transform: translateX(5px); border-color: rgba(59, 130, 246, 0.4); }
+        .song-item.playing { border-color: #3b82f6; background: rgba(59, 130, 246, 0.15); }
+        .playing-bars { display: none; gap: 2px; height: 15px; align-items: flex-end; }
+        .song-item.playing .playing-bars { display: flex; }
+        .bar { width: 3px; background: #3b82f6; animation: equalize 1s infinite alternate; }
+        .bar:nth-child(2) { animation-delay: 0.2s; } .bar:nth-child(3) { animation-delay: 0.4s; }
+        .bar-spotify { width: 4px; background: #1DB954; animation: equalize 1s infinite alternate; }
+        @keyframes equalize { 0% { height: 4px; } 100% { height: 15px; } }
+
+        .vinyl-spin { animation: spin 4s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .vinyl-record {
+            border-radius: 50%; background: radial-gradient(circle, #222 30%, #000 100%);
+            box-shadow: 0 0 10px rgba(0,0,0,0.8), inset 0 0 4px rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .vinyl-record::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; pointer-events: none; }
+        .vinyl-record::after { content: ''; position: absolute; width: 10px; height: 10px; background: #181818; border: 2px solid #555; border-radius: 50%; z-index: 10; }
+        .vinyl-record img { width: 45%; height: 45%; border-radius: 50%; object-fit: cover; z-index: 5; }
+
+        /* Interactive Elements */
+        #floating-audio-toggle {
+            position: fixed; top: 20px; right: 20px; z-index: 150; width: 45px; height: 45px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(59, 130, 246, 0.4); color: #60a5fa;
+            display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px);
+            cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+        #floating-audio-toggle:hover { background: rgba(59, 130, 246, 0.2); transform: scale(1.1); }
+        
+        .progress-ring__circle { transform: rotate(-90deg); transform-origin: 50% 50%; }
+        .menu-explore { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .menu-explore:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3); background: rgba(255,255,255,0.12); }
+        
+        /* Cutout Floating Animation Stickers */
+        @keyframes sticker-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(4deg); } }
+        .sticker-pack { position: absolute; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255,255,255,0.1)); animation: sticker-float 4s ease-in-out infinite; z-index: 5; opacity: 0.85; }
+    </style>
+</head>
+<body class="antialiased selection:bg-blueMain selection:text-white">
+
+    <!-- MEDIA CHANNELS -->
+    <audio id="main-bgm" loop preload="auto">
+        <source src="https://birthdaysx.github.io/Musik/shape-of-my-heart.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="player-music" preload="none"></audio>
+
+    <!-- CORE AMBIENT GRAPHICS -->
+    <div id="main-bg"></div>
+    <canvas id="space-canvas"></canvas>
+    <canvas id="canvas-fw"></canvas>
+
+    <!-- FLOATING CONTROLLER -->
+    <button id="floating-audio-toggle" aria-label="Toggle Mute Audio">
+        <i class="fa-solid fa-music"></i>
+    </button>
+
+    <!-- PAGE 1: SURAT UTAMA ENTRY -->
+    <div id="page-1" class="page active-page bg-transparent z-[50]">
+        <img src="https://media.tenor.com/gRHMuWwgl7AAAAAi/peach-goma-love.gif" class="sticker-pack top-16 left-6 w-[90px] md:w-[110px]" style="animation-delay: 0s;" alt="Sticker">
+        <img src="https://media.tenor.com/ieGsbU8n9J4AAAAi/peach-goma-peach-and-goma.gif" class="sticker-pack top-20 right-8 w-[80px]" style="animation-delay: 0.5s;" alt="Sticker">
+        
+        <h1 class="font-display font-bold text-5xl md:text-7xl mb-12 text-center glow-text leading-tight tracking-wide">
+            Happy Birthday <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Mira Silastari ˃ᴗ˂</span>
+        </h1>
+        <button id="gift-button" aria-label="Buka Paket Kejutan">💌</button>
+        <p class="mt-12 text-neutral-400 tracking-widest text-sm uppercase font-semibold animate-pulse">Klik surat untuk kejutan</p>
+    </div>
+
+    <!-- PAGE 2: FIREWORKS AND LIVE TEXT COPIER OVERLAY -->
+    <div id="page-2" class="page bg-transparent">
+        <div id="tap-instruction" class="fixed top-12 text-white/70 tracking-[0.2em] text-sm font-bold animate-pulse text-center w-full pointer-events-none transition-all duration-1000">
+            ✨ TAP-TAP LAYAR UNTUK WISHES ✨  
+        </div>
+        <button id="btn-to-page3" class="btn-premium fixed bottom-12 px-10 py-4 rounded-full text-white font-bold tracking-wide hidden animate-bounce shadow-[0_0_30px_rgba(59,130,246,0.6)] z-50"> 
+            Buka Surat Spesial 💌
+        </button>
+    </div>
+
+    <!-- PAGE 3: INTERACTIVE HEART HOLD LOADING -->
+    <div id="page-3" class="page bg-transparent">
+        <img src="https://media.tenor.com/qSGlyWc8uv8AAAAi/peach-goma-kiss-peach-and-goma.gif" class="sticker-pack top-24 left-8 w-[95px]" style="animation-delay: 0.2s;" alt="Sticker">
+        
+        <h2 class="text-3xl font-bold font-poppins text-center mb-2">Seberapa berharga kamu bagiku?</h2>
+        <p class="text-sm text-neutral-400 mb-8">Tekan dan tahan tombol di bawah ini</p>
+
+        <div class="relative w-[200px] h-[200px] mx-auto my-4">
+            <svg width="200" height="200">
+                <defs>
+                    <clipPath id="wave-clip">
+                        <path id="wave-path" d="M 0 200 L 200 200 Z" />
+                    </clipPath>
+                </defs>
+                <circle id="base-circle" cx="100" cy="100" r="90" fill="transparent" stroke="#1e293b" stroke-width="6"/>
+                <g transform="translate(60, 60) scale(3.333)">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="#475569" stroke-width="1.5"/>
+                </g>
+                <g clip-path="url(#wave-clip)">
+                    <circle cx="100" cy="100" r="90" fill="#3b82f6" />
+                    <g transform="translate(60, 60) scale(3.333)">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#ffffff" stroke="#ffffff" stroke-width="1.5"/>
+                    </g>
+                </g>
+                <circle id="progress-circle" class="progress-ring__circle" cx="100" cy="100" r="90" fill="transparent" stroke="#3b82f6" stroke-width="6" stroke-dasharray="565.48" stroke-dashoffset="565.48"/>
+            </svg>
+            <div class="absolute inset-0 top-32 flex flex-col items-center justify-center pointer-events-none">
+                <span id="percent-text" class="text-3xl font-bold text-blueMain drop-shadow-md">0%</span>
+                <p id="dynamic-hold-text" class="text-xs text-blue-300 mt-1 font-medium h-5">Tahan tombol...</p>
+            </div>
+        </div>
+
+        <button id="hold-btn" class="btn-premium mt-16 px-8 py-3 rounded-full text-base font-bold uppercase tracking-wider select-none outline-none">Hold Me 🤍</button>
+    </div>
+
+    <!-- PAGE 4: LETTER BOX PRINTER VIEW -->
+    <div id="page-4" class="page bg-black/40">
+        <div class="glass-panel w-[90%] max-w-2xl p-8 md:p-12 relative overflow-hidden">
+            <div class="absolute top-[-50px] right-[-50px] w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
+            
+            <h2 class="font-display font-bold text-3xl md:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 mb-6">
+                Teruntuk Kamu,
+            </h2> 
+            <p id="typing-text" class="text-neutral-200 text-left text-base md:text-lg leading-relaxed min-h-[160px] max-h-[45vh] overflow-y-auto custom-scrollbar pr-2 md:pr-4"></p>
+            
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 opacity-0 transition-opacity duration-1000" id="letter-footer">
+                <p class="font-display italic text-blue-300 text-left text-base">Dari, <br><span class="font-bold text-lg">[Luqman] 🤍</span></p>
+                <button class="btn-premium px-6 py-3 rounded-full text-sm font-semibold whitespace-nowrap" onclick="goToPage(4, 5)">
+                    Lihat Pap Cantik Kamu 📸
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 5: GRID MEMORIES / ARCHIVES -->
+    <div id="page-5" class="page page-scrollable bg-transparent w-full pb-32">
+        <div class="w-full max-w-5xl mx-auto px-6 pt-24 flex flex-col items-center">
+            <h2 class="font-display font-bold text-4xl md:text-6xl text-center mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-purple-500 scroll-reveal">
+                Our Memories
+            </h2>
+            <p class="text-neutral-400 text-center mb-16 scroll-reveal text-sm md:text-base">Momen indah yang selalu aku simpan rapi. (Klik foto untuk memperbesar)</p>
+
+            <div class="w-full max-w-3xl mb-24 scroll-reveal relative">
+                <div class="flex flex-row justify-center gap-4 md:gap-8 mb-8">
+                    <div class="w-[45%] md:w-5/12">
+                        <div class="polaroid transform -rotate-3 hover:rotate-0">
+                            <div class="polaroid-content">
+                                <video id="memories-vid-1" src="https://birthdaysx.github.io/Foto5/videoo1.mp4" loop muted playsinline preload="metadata"></video>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-[45%] md:w-5/12 mt-6">
+                        <div class="polaroid transform rotate-3 hover:rotate-0">
+                            <div class="polaroid-content">
+                                <video id="memories-vid-2" src="https://birthdaysx.github.io/Foto5/videoo2.mp4" loop muted playsinline preload="metadata"></video>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-row justify-center items-center gap-3 md:gap-6">
+                    <div class="w-[32%] mt-4">
+                        <div class="polaroid transform -rotate-6 hover:rotate-0">
+                            <div class="polaroid-content"><img src="../birthdaysx.github.io/Foto2/ku1.jpg" alt="Momen 1" class="cursor-pointer" onclick="openLightbox(this.src)"></div>
+                        </div>
+                    </div>
+                    <div class="w-[36%] z-20">
+                        <div class="polaroid transform scale-110">
+                            <div class="polaroid-content"><img src="../birthdaysx.github.io/Foto2/ku2.jpg" alt="Momen 2" class="cursor-pointer" onclick="openLightbox(this.src)"></div>
+                        </div>
+                    </div>
+                    <div class="w-[32%] -mt-4">
+                        <div class="polaroid transform rotate-6 hover:rotate-0"> 
+                            <div class="polaroid-content"><img src="../birthdaysx.github.io/Foto2/ku3.jpg" alt="Momen 3" class="cursor-pointer" onclick="openLightbox(this.src)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scroll Indicator -->
+            <div class="flex flex-col items-center mb-20 opacity-60 scroll-reveal">
+                <svg class="w-6 h-6 animate-bounce text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                <span class="text-xs uppercase tracking-widest mt-1">Scroll ke bawah 👇</span>
+            </div>
+
+            <!-- Jukebox / Spotify Custom Dashboard Section -->
+            <div class="w-full max-w-4xl glass-panel p-6 md:p-10 mb-20 scroll-reveal">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center shadow-lg"><span class="text-xl">🎵</span></div>
+                        <div class="text-left">
+                            <h3 class="font-display font-bold text-2xl text-white">Favorite Music</h3>
+                            <p class="text-neutral-400 text-sm">Ketuk lagu untuk memutarnya.</p>
+                        </div>
+                    </div>
+                    <button id="restore-bgm-btn" class="hidden flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full text-xs font-medium transition-all" onclick="restoreBGM()">
+                        <span>📼</span> Putar Lagu Utama
+                    </button>
+                </div>
+
+                <div class="space-y-3" id="song-list">
+                    <div class="song-item flex items-center justify-between p-4 rounded-xl border border-transparent bg-white/5" onclick="playSong(this, '../birthdaysx.github.io/Musik/risk-it-all.mp3', 'Risk It All', 'Bruno Mars', 'https://placehold.co/100x100/111/fff?text=RISK')">
+                        <div class="flex items-center gap-4">
+                            <img src="https://placehold.co/100x100/111/fff?text=RISK" alt="Cover" class="w-12 h-12 rounded-md object-cover">
+                            <div class="text-left">
+                                <h4 class="font-bold text-white text-base">Risk It All</h4>
+                                <p class="text-neutral-400 text-xs">Bruno Mars</p> 
+                            </div>
+                        </div>
+                        <div class="playing-bars mr-2"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+                    </div>
+
+                    <div class="song-item flex items-center justify-between p-4 rounded-xl border border-transparent bg-white/5" onclick="playSong(this, '../birthdaysx.github.io/Musik/My%20Love.mp3', 'My Love', 'Westlife', 'https://placehold.co/100x100/111/fff?text=LOVE')"> 
+                        <div class="flex items-center gap-4">
+                            <img src="https://placehold.co/100x100/111/fff?text=LOVE" alt="Cover" class="w-12 h-12 rounded-md object-cover"> 
+                            <div class="text-left">
+                                <h4 class="font-bold text-white text-base">My Love</h4>
+                                <p class="text-neutral-400 text-xs">Westlife</p>
+                            </div>
+                        </div>
+                        <div class="playing-bars mr-2"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div> 
+                    </div>
+                </div>
+            </div>
+
+            <!-- Taste Profiles -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mb-24 scroll-reveal"> 
+                <div class="glass-panel p-6 text-left relative overflow-hidden">
+                    <h3 class="font-display font-bold text-xl text-blue-300 mb-4 flex items-center gap-2"><span>🍿</span> Movies</h3>
+                    <ul class="space-y-2 text-sm text-neutral-300">
+                        <li class="bg-black/20 p-3 rounded-xl border border-white/5">💍 Romantis & Drama</li>
+                        <li class="bg-black/20 p-3 rounded-xl border border-white/5">🏎️ Aksi & Petualangan</li>
+                    </ul>
+                </div>
+                <div class="glass-panel p-6 text-left relative overflow-hidden">
+                    <h3 class="font-display font-bold text-xl text-purple-300 mb-4 flex items-center gap-2"><span>🍜</span> Foods</h3>
+                    <ul class="space-y-2 text-sm text-neutral-300">
+                        <li class="bg-black/20 p-3 rounded-xl border border-white/5">🌶️ Seblak Pedas</li>
+                        <li class="bg-black/20 p-3 rounded-xl border border-white/5">🍲 Rujak Segar</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button class="btn-premium px-10 py-4 rounded-full text-base font-bold tracking-wide flex items-center gap-2 mx-auto scroll-reveal mb-12" onclick="goToPage(5, 6)">
+                Bagian Terakhir ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- PAGE 6: FINAL LANDING COMPONENT & MENU CONTAINER -->
+    <div id="page-6" class="page page-scrollable bg-transparent w-full pb-20">
+        <div class="w-full max-w-2xl mx-auto px-6 pt-24 flex flex-col items-center">
+            <div class="w-full rounded-2xl overflow-hidden shadow-2xl mb-8 scroll-reveal border border-white/10">
+                <video id="final-video" src="https://birthdaysx.github.io/Foto5/videoo3.mp4" loop muted playsinline preload="metadata" class="w-full h-auto"></video>
+            </div>
+
+            <div class="glass-panel w-full p-8 relative text-left mb-8 scroll-reveal">
+                <span class="text-xs text-neutral-400 font-bold tracking-widest uppercase">Special Anniversary</span>
+                <h2 class="font-display font-bold text-3xl md:text-5xl text-white mt-4 mb-6 leading-tight"> 
+                    Happy Birthday,<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Princess 🤍</span>
+                </h2>
+                
+                <div class="bg-black/40 rounded-2xl p-5 border border-white/5 text-center mb-4">
+                    <div class="flex justify-center gap-4 text-white font-display" id="countdown-timer">
+                        <div class="flex flex-col items-center"><span class="text-2xl md:text-3xl font-bold" id="cd-days">00</span><span class="text-[10px] text-neutral-400">HARI</span></div>
+                        <span class="text-2xl font-bold opacity-40">:</span>
+                        <div class="flex flex-col items-center"><span class="text-2xl md:text-3xl font-bold" id="cd-hours">00</span><span class="text-[10px] text-neutral-400">JAM</span></div>
+                        <span class="text-2xl font-bold opacity-40">:</span>
+                        <div class="flex flex-col items-center"><span class="text-2xl md:text-3xl font-bold" id="cd-mins">00</span><span class="text-[10px] text-neutral-400">MENIT</span></div>
+                        <span class="text-2xl font-bold opacity-40">:</span>
+                        <div class="flex flex-col items-center"><span class="text-2xl md:text-3xl font-bold text-blue-400" id="cd-secs">00</span><span class="text-[10px] text-blue-400/70">DETIK</span></div>
+                    </div>
+                </div>
+                <p class="text-center text-neutral-400 font-semibold tracking-widest uppercase text-xs">21 Juni</p> 
+            </div>
+
+            <!-- Integrated Spotify Tracker Card -->
+            <div class="w-full bg-[#121212] rounded-xl p-4 flex items-center gap-4 mb-8 border border-white/10 shadow-lg scroll-reveal">
+                <div class="relative w-16 h-16 vinyl-record" id="vinyl-spin-container">
+                    <img src="https://placehold.co/100x100/1DB954/fff?text=STING" id="spotify-art" alt="album art"> 
+                </div>
+                <div class="flex-1 overflow-hidden text-left">
+                    <p class="text-[10px] text-spotify font-bold tracking-wider uppercase mb-0.5 flex items-center gap-1">
+                        <i class="fa-solid fa-music animate-pulse"></i> Now Playing
+                    </p>
+                    <h4 class="text-white font-bold text-base truncate" id="spotify-title">Shape of My Heart</h4>
+                    <p class="text-neutral-400 text-xs truncate" id="spotify-artist">Sting</p> 
+                </div>
+                <div class="playing-bars flex gap-[3px] h-4 items-end pr-2">
+                    <div class="bar-spotify animate-[equalize_0.8s_infinite_alternate] h-2"></div>
+                    <div class="bar-spotify animate-[equalize_1.2s_infinite_alternate] h-4"></div>
+                </div>
+            </div>
+
+            <!-- Explore Center Dashboard Grid -->
+            <div class="w-full grid grid-cols-2 gap-4 scroll-reveal">
+                <div onclick="openSecondLetter()" class="menu-explore glass-panel p-5 flex flex-col items-center justify-center cursor-pointer group">
+                    <span class="text-3xl mb-2 group-hover:scale-110 transition-transform">💌</span>
+                    <h4 class="text-white font-bold text-sm">Secret Letter</h4>
+                </div>
+                <div onclick="openBucketList()" class="menu-explore glass-panel p-5 flex flex-col items-center justify-center cursor-pointer group">
+                    <span class="text-3xl mb-2 group-hover:scale-110 transition-transform">✈️</span>
+                    <h4 class="text-white font-bold text-sm">Bucket List</h4>
+                </div>
+                <div onclick="goToPage(6, 5)" class="menu-explore glass-panel p-5 flex flex-col items-center justify-center cursor-pointer group">
+                    <span class="text-3xl mb-2 group-hover:scale-110 transition-transform">⏪</span>
+                    <h4 class="text-white font-bold text-sm">Flashback</h4>
+                </div>
+                <a href="https://wa.me/6283830405954?text=Makasih%20banyak%20yaaa%20kejutannya!%20Aku%20suka%20banget%20❤️" target="_blank" class="menu-explore glass-panel p-5 flex flex-col items-center justify-center cursor-pointer group no-underline">
+                    <span class="text-3xl mb-2 group-hover:scale-110 transition-transform">🥂</span>
+                    <h4 class="text-white font-bold text-sm">Kirim Balasan</h4>
+                </a>
+            </div>
+            
+            <div class="mt-12 text-neutral-600 text-[10px] uppercase tracking-widest">Made with 🤍 Love</div>
+        </div>
+    </div>
+
+    <!-- MODAL POPUPS (LIGHTBOX / BUCKET / SECRET) -->
+    <div id="lightbox-modal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/90 opacity-0 transition-opacity duration-300" onclick="closeLightbox()">
+        <img id="lightbox-img" src="#" class="max-w-[95%] max-h-[85vh] object-contain rounded-lg transform scale-95 transition-transform duration-300">
+    </div>
+
+    <div id="bucket-list-modal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/60 backdrop-blur-md opacity-0 transition-opacity duration-300 px-4" onclick="closeBucketList()">
+        <div class="glass-panel w-full max-w-md p-6 relative transform scale-95 transition-transform duration-300 text-center border border-blue-500/30" onclick="event.stopPropagation()">
+            <h3 class="font-display font-bold text-2xl mb-2">Our Bucket List ✈️</h3>
+            <p class="text-neutral-400 text-xs mb-6 italic">Klik impian kita untuk mengaminkannya ✨</p>
+            <ul class="space-y-3 text-left">
+                <li onclick="markAamiin(this)" class="relative flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-all">
+                    <span>🇮🇩</span><span class="font-medium text-sm">Bertemu Secara Langsung</span>
+                </li>
+                <li onclick="markAamiin(this)" class="relative flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-all">
+                    <span>👫</span><span class="font-medium text-sm">Liburan Bersama</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="second-letter-modal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/60 backdrop-blur-md opacity-0 transition-opacity duration-300 px-4" onclick="closeSecondLetter()">
+        <div class="glass-panel w-full max-w-lg p-6 md:p-8 relative transform scale-95 transition-transform duration-300 text-left border border-spotify/30" onclick="event.stopPropagation()">
+            <h3 class="font-display font-bold text-2xl text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-400 mb-2">Surat Rahasia 💌</h3>
+            <p id="second-letter-text" class="text-neutral-200 leading-relaxed max-h-[45vh] min-h-[120px] overflow-y-auto custom-scrollbar pr-2 text-sm md:text-base font-medium"></p>
+            <div id="second-letter-footer" class="mt-4 text-right font-display italic text-spotify opacity-0 transition-opacity duration-1000">- Yours Always</div>
+        </div>
+    </div>
+
+    <!-- MAIN ENGINE LOGIC PACK -->
+    <script>
+        // --- AMBIENT SPACE GRAPHICS ENGINE ---
+        const sCanvas = document.getElementById('space-canvas');
+        const sCtx = sCanvas.getContext('2d');
+        let sStars = [];
+        function sResize() { sCanvas.width = window.innerWidth; sCanvas.height = window.innerHeight; }
+        window.addEventListener('resize', sResize); sResize();
+
+        class StarBg {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * sCanvas.width; this.y = Math.random() * sCanvas.height;
+                this.size = Math.random() * 1.5 + 0.5; this.speed = Math.random() * 0.4 + 0.1;
+                this.opacity = Math.random() * 0.5 + 0.3;
+            }
+            update() { this.y -= this.speed; if (this.y < -10) { this.x = Math.random() * sCanvas.width; this.y = sCanvas.height + 10; } }
+            draw() {
+                sCtx.beginPath(); sCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                sCtx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`; sCtx.fill();
+            }
+        }
+        for (let i = 0; i < 120; i++) sStars.push(new StarBg());
+        function animateStarsBg() { sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height); sStars.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animateStarsBg); }
+        animateStarsBg();
+
+        // --- DYNAMIC TEXT FIREWORKS SYSTEM ---
+        const canvasFw = document.getElementById('canvas-fw');
+        const ctxFw = canvasFw.getContext('2d');
+        let fwWidth, fwHeight, particles = [], lasers = [];
+        let isStarted = false, cinematicDone = false, letterTyped = false, secondLetterTyped = false;
+
+        const messageToType = "Selamat ulang tahun! 🎉\n\nHari ini adalah tentang merayakan kamu. Terima kasih sudah menjadi orang yang hebat dan selalu bertahan hingga hari ini. 🌟\n\nSemoga tahun baru dalam hidupmu ini diisi dengan kebahagiaan, hal-hal luar biasa, dan mimpi yang menjadi nyata. You deserve all the good things in the world! 🩷\n\nEnjoy your special day! 🫶"; 
+        const secondLetterMessage = "Halo lagi princess..\n\nSengaja aku selipin satu surat rahasia lagi di sini buat ngingetin betapa berartinya kamu buat aku. Terima kasih udah menjadi alasan dibalik senyumku setiap hari.\n\nHappy birthday princesss!! I love you more than words can say. 🤍";
+        const wishes = [["HAPPY", "BIRTHDAY!"], ["WISH YOU", "ALL THE BEST"], ["SEHAT", "SELALU"], ["DIPENUHI", "CINTA"]];
+        let wishIndex = 0;
+
+        function fwResize() { fwWidth = canvasFw.width = window.innerWidth; fwHeight = canvasFw.height = window.innerHeight; }
+        window.addEventListener('resize', fwResize); fwResize();
+        const randomRange = (min, max) => Math.random() * (max - min) + min;
+
+        class SharpParticle {
+            constructor(x, y, color, isBig = false, targetX = null, targetY = null) {
+                this.x = x; this.y = y; this.color = color; this.targetX = targetX; this.targetY = targetY;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = isBig ? randomRange(8, 22) : randomRange(2, 6);
+                this.velocity = { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
+                this.friction = 0.94; this.gravity = (targetX !== null) ? 0 : 0.03;
+                this.opacity = 1; this.decay = (targetX !== null) ? 0.0001 : (isBig ? randomRange(0.002, 0.01) : randomRange(0.015, 0.03));
+            }
+            draw() {
+                ctxFw.save(); ctxFw.globalAlpha = this.opacity; ctxFw.beginPath();
+                ctxFw.moveTo(this.x, this.y); ctxFw.lineTo(this.x - (this.velocity.x * 2.5), this.y - (this.velocity.y * 2.5));
+                ctxFw.strokeStyle = this.color; ctxFw.lineWidth = 1.5; ctxFw.stroke(); ctxFw.restore();
+            }
+            update() {
+                if(this.targetX !== null) {
+                    this.x += (this.targetX - this.x) * 0.1; this.y += (this.targetY - this.y) * 0.1;
+                } else {
+                    this.velocity.x *= this.friction; this.velocity.y *= this.friction; this.velocity.y += this.gravity;
+                    this.x += this.velocity.x; this.y += this.velocity.y;
+                }
+                this.opacity -= this.decay;
+            }
+        }
+
+        class Laser {
+            constructor(targetX, targetY, isCinematic = false) {
+                this.x = fwWidth / 2; this.y = fwHeight; this.targetX = targetX; this.targetY = targetY; this.isCinematic = isCinematic;
+                const angle = Math.atan2(targetY - this.y, targetX - this.x);
+                this.speed = isCinematic ? 0.01 : 2.5; this.acceleration = isCinematic ? 1.025 : 1.1;  
+                this.velocityUnit = { x: Math.cos(angle), y: Math.sin(angle) };
+                this.color = isCinematic ? '#3b82f6' : `hsl(${randomRange(0, 360)}, 100%, 70%)`;
+            }
+            draw() {
+                ctxFw.save(); ctxFw.beginPath(); ctxFw.moveTo(this.x, this.y);
+                ctxFw.lineTo(this.x - this.velocityUnit.x * this.speed * 3, this.y - this.velocityUnit.y * this.speed * 3);
+                ctxFw.strokeStyle = this.color; ctxFw.lineWidth = this.isCinematic ? 3 : 1; ctxFw.stroke(); ctxFw.restore();
+            }
+            update() {
+                this.speed *= this.acceleration; this.x += this.velocityUnit.x * this.speed; this.y += this.velocityUnit.y * this.speed;
+                if (this.y <= this.targetY) { this.explode(); return false; }
+                return true;
+            }
+            explode() {
+                if (this.isCinematic) {
+                    for (let i = 0; i < 250; i++) particles.push(new SharpParticle(this.x, this.y, `#3b82f6`, true));
+                    setTimeout(() => createTextParticles(["HAPPY", "BIRTHDAY!"], this.x, this.y, "#ffffff"), 1);
+                    cinematicDone = true;
+                    setTimeout(() => { document.getElementById('btn-to-page3').classList.remove('hidden'); }, 3500);    
+                } else {
+                    for (let i = 0; i < 45; i++) particles.push(new SharpParticle(this.x, this.y, this.color)); 
+                }
+            }
+        }
+
+        function createTextParticles(text, centerX, centerY, color) { 
+            const tempCanvas = document.createElement('canvas'); const tCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = 600; tempCanvas.height = 200; tCtx.fillStyle = 'red'; 
+            tCtx.font = "bold 50px 'Quicksand', sans-serif"; tCtx.textAlign = 'center'; tCtx.textBaseline = 'middle';
+            if (Array.isArray(text)) { tCtx.fillText(text[0], 300, 60); tCtx.fillText(text[1], 300, 120); } 
+            else { tCtx.fillText(text, 300, 100); }
+            const data = tCtx.getImageData(0, 0, 600, 200).data;
+            for (let y = 0; y < 200; y += 5) {
+                for (let x = 0; x < 600; x += 5) {
+                    if (data[(y * 600 + x) * 4 + 3] > 128) {
+                        particles.push(new SharpParticle(centerX, centerY, color, true, centerX + (x - 300), centerY + (y - 100)));
+                    }
+                }
+            }
+        }
+
+        function animateFw() {
+            if (!isStarted) return; 
+            ctxFw.globalCompositeOperation = 'destination-out'; ctxFw.fillStyle = 'rgba(0, 0, 0, 0.2)'; ctxFw.fillRect(0, 0, fwWidth, fwHeight);
+            ctxFw.globalCompositeOperation = 'source-over';
+            lasers = lasers.filter(l => { l.draw(); return l.update(); });
+            particles = particles.filter(p => { p.draw(); p.update(); return p.opacity > 0; });
+            if (cinematicDone && lasers.length === 0 && Math.random() < 0.06 && canvasFw.style.opacity !== '0') {
+                lasers.push(new Laser(randomRange(fwWidth * 0.1, fwWidth * 0.9), randomRange(fwHeight * 0.1, fwHeight * 0.4)));
+            }
+            requestAnimationFrame(animateFw);
+        }
+
+        // --- INTERACTIVE HOLD SYSTEM ENGINE ---
+        const holdBtn = document.getElementById('hold-btn');
+        const wavePath = document.getElementById('wave-path');
+        const progressCircle = document.getElementById('progress-circle');
+        const percentText = document.getElementById('percent-text');
+        const holdDynamicText = document.getElementById('dynamic-hold-text');
+        
+        let holdInterval; let holdPercent = 0; const maxCircleOffset = 565.48;
+
+        function updateHoldProgress(val) {
+            const offset = maxCircleOffset - (val / 100) * maxCircleOffset;
+            progressCircle.style.strokeDashoffset = offset;
+            percentText.innerText = val + '%';
+            const waveY = 200 - (val / 100) * 200;
+            wavePath.setAttribute('d', `M 0 ${waveY} Q 50 ${waveY-5}, 100 ${waveY} T 200 ${waveY} L 200 200 L 0 200 Z`);
+            
+            if(val < 30) holdDynamicText.innerText = "Mencari data rasa sayang...";
+            else if(val < 70) holdDynamicText.innerText = "Sinkronisasi memori indah...";
+            else if(val < 100) holdDynamicText.innerText = "Hampir penuh! Tetap tahan...";
+        }
+
+        function startHolding() {
+            holdInterval = setInterval(() => {
+                if(holdPercent < 100) {
+                    holdPercent += 2; updateHoldProgress(holdPercent);
+                } else {
+                    clearInterval(holdInterval);
+                    holdDynamicText.innerText = "Selesai! ✨";
+                    setTimeout(() => { goToPage(3, 4); }, 600);
+                }
+            }, 45);
+        }
+        function stopHolding() {
+            clearInterval(holdInterval);
+            holdInterval = setInterval(() => {
+                if(holdPercent > 0) {
+                    holdPercent -= 4; if(holdPercent < 0) holdPercent = 0;
+                    updateHoldProgress(holdPercent);
+                } else { clearInterval(holdInterval); holdDynamicText.innerText = "Tahan tombol..."; }
+            }, 30);
+        }
+
+        holdBtn.addEventListener('mousedown', startHolding); holdBtn.addEventListener('mouseup', stopHolding); holdBtn.addEventListener('mouseleave', stopHolding);
+        holdBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startHolding(); }); holdBtn.addEventListener('touchend', stopHolding);
+
+        // --- PAGE CONTROL ROUTERS ---
+        const bgm = document.getElementById('main-bgm');
+        const songPlayer = document.getElementById('player-music');
+        const restoreBgmBtn = document.getElementById('restore-bgm-btn');
+        const floatingAudioBtn = document.getElementById('floating-audio-toggle');
+        
+        const spTitle = document.getElementById('spotify-title');
+        const spArtist = document.getElementById('spotify-artist');
+        const spArt = document.getElementById('spotify-art');
+        const vinylContainer = document.getElementById('vinyl-spin-container');
+
+        document.getElementById('gift-button').addEventListener('click', () => {
+            bgm.play().catch(e => console.log(e));
+            floatingAudioBtn.style.display = 'flex';
+            goToPage(1, 2);
+            canvasFw.style.display = 'block'; canvasFw.style.opacity = '1';
+            isStarted = true; lasers.push(new Laser(fwWidth / 2, fwHeight * 0.25, true)); fwResize(); animateFw();
+        });
+
+        document.getElementById('btn-to-page3').addEventListener('click', () => {
+            canvasFw.style.opacity = '0';
+            setTimeout(() => { canvasFw.style.display = 'none'; isStarted = false; }, 800);
+            goToPage(2, 3);
+        });
+
+        window.addEventListener('pointerdown', (e) => {
+            if (cinematicDone && isStarted && !e.target.closest('button')) {
+                const activePage = document.querySelector('.page.active-page');
+                if(activePage && activePage.id === 'page-2'){
+                    createTextParticles(wishes[wishIndex], e.clientX, e.clientY, `hsl(${Math.random() * 360}, 100%, 75%)`);
+                    wishIndex = (wishIndex + 1) % wishes.length;
+                }
+            }
+        });
+
+        function goToPage(fromId, toId) {
+            const pageFrom = document.getElementById(`page-${fromId}`); const pageTo = document.getElementById(`page-${toId}`);
+            document.querySelectorAll('video').forEach(vid => vid.pause());
+            pageFrom.classList.remove('active-page'); pageFrom.classList.add('hidden-page');
+            
+            setTimeout(() => {
+                pageTo.classList.remove('hidden-page'); pageTo.classList.add('active-page');
+                if (toId === 5 || toId === 6) {
+                    pageTo.querySelectorAll('video').forEach(vid => { vid.currentTime = 0; vid.play().catch(e => console.log(e)); });
+                }
+                if (toId === 4 && !letterTyped) {
+                    letterTyped = true; setTimeout(() => typeWriter(messageToType, "typing-text", 40, 'letter-footer'), 600);
+                }
+            }, 400);
+        }
+
+        // --- COGNITIVE PLUGINS & HELPERS ---
+        function typeWriter(text, elementId, speed, footerId) {
+            let i = 0; const element = document.getElementById(elementId); element.innerHTML = ""; 
+            function type() {
+                if (i < text.length) { element.innerHTML += text.charAt(i) === '\n' ? '<br>' : text.charAt(i); i++; element.scrollTop = element.scrollHeight; setTimeout(type, speed); }
+                else if(footerId) { document.getElementById(footerId).classList.remove('opacity-0'); }
+            } type();
+        }
+
+        function playSong(element, songUrl, title, artist, imgUrl) {
+            document.querySelectorAll('.song-item').forEach(el => el.classList.remove('playing')); bgm.pause();
+            spTitle.innerText = title; spArtist.innerText = artist; if(imgUrl) spArt.src = imgUrl;
+            vinylContainer.classList.add('vinyl-spin'); element.classList.add('playing');
+            songPlayer.src = songUrl; songPlayer.play().catch(e => console.log(e));
+            restoreBgmBtn.classList.remove('hidden');
+        }
+
+        function restoreBGM() {
+            songPlayer.pause(); document.querySelectorAll('.song-item').forEach(el => el.classList.remove('playing'));
+            restoreBgmBtn.classList.add('hidden'); vinylContainer.classList.remove('vinyl-spin');
+            spTitle.innerText = "Shape of My Heart"; spArtist.innerText = "Sting"; spArt.src = "https://placehold.co/100x100/1DB954/fff?text=STING";
+            bgm.play().catch(e => console.log(e));
+        }
+
+        floatingAudioBtn.addEventListener('click', () => {
+            const isMuted = bgm.muted || songPlayer.muted;
+            bgm.muted = !isMuted; songPlayer.muted = !isMuted;
+            floatingAudioBtn.innerHTML = !isMuted ? '<i class="fa-solid fa-volume-xmark text-neutral-400"></i>' : '<i class="fa-solid fa-music"></i>';
+        });
+
+        function startCountdown() {
+            let targetDate = new Date(new Date().getFullYear(), 5, 21, 0, 0, 0); 
+            if (new Date().getTime() > targetDate.getTime()) targetDate.setFullYear(targetDate.getFullYear() + 1);
+            setInterval(() => {
+                const distance = targetDate.getTime() - new Date().getTime();
+                document.getElementById("cd-days").innerText = Math.floor(distance / 86400000).toString().padStart(2, '0');
+                document.getElementById("cd-hours").innerText = Math.floor((distance % 86400000) / 3600000).toString().padStart(2, '0');
+                document.getElementById("cd-mins").innerText = Math.floor((distance % 3600000) / 60000).toString().padStart(2, '0');
+                document.getElementById("cd-secs").innerText = Math.floor((distance % 60000) / 1000).toString().padStart(2, '0');
+            }, 1000);
+        }
+
+        function openLightbox(src) { const m = document.getElementById('lightbox-modal'); document.getElementById('lightbox-img').src = src; m.classList.remove('hidden'); m.style.display = 'flex'; setTimeout(() => m.classList.remove('opacity-0'), 10); }
+        function closeLightbox() { const m = document.getElementById('lightbox-modal'); m.classList.add('opacity-0'); setTimeout(() => m.classList.add('hidden'), 300); }
+        function openBucketList() { const m = document.getElementById('bucket-list-modal'); m.classList.remove('hidden'); m.style.display = 'flex'; setTimeout(() => m.classList.remove('opacity-0'), 10); }
+        function closeBucketList() { const m = document.getElementById('bucket-list-modal'); m.classList.add('opacity-0'); setTimeout(() => m.classList.add('hidden'), 300); }
+        
+        function openSecondLetter() { 
+            const m = document.getElementById('second-letter-modal'); m.classList.remove('hidden'); m.style.display = 'flex'; 
+            setTimeout(() => { m.classList.remove('opacity-0'); if(!secondLetterTyped){ secondLetterTyped = true; typeWriter(secondLetterMessage, "second-letter-text", 40, "second-letter-footer"); } }, 10); 
+        }
+        function closeSecondLetter() { const m = document.getElementById('second-letter-modal'); m.classList.add('opacity-0'); setTimeout(() => m.classList.add('hidden'), 300); }
+
+        function markAamiin(el) {
+            if(el.classList.contains('marked')) return; el.classList.add('marked', 'bg-blue-900/30', 'border-blue-500/50');
+            const s = document.createElement('span'); s.className = 'absolute right-4 text-xs font-bold text-blue-300'; s.innerText = 'Aamiin ✨'; el.appendChild(s);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            startCountdown();
+            const obs = new IntersectionObserver((entries) => { entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.1 });
+            document.querySelectorAll('.scroll-reveal').forEach(el => obs.observe(el));
+        });
+    </script>
+</body>
+</html>
